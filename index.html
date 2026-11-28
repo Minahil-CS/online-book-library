@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athenaeum — Modern Online Book Library</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fraunces (for editorial serif accents) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Fraunces', 'serif'],
+                    },
+                    colors: {
+                        paper: {
+                            50: '#FDFBF7',
+                            100: '#F7F3EB',
+                            200: '#EFE7D8',
+                            800: '#24211D',
+                            900: '#181613',
+                            950: '#100E0C'
+                        },
+                        amber: {
+                            550: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-paper-50 text-stone-800 dark:bg-paper-950 dark:text-stone-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-paper-50/90 dark:bg-paper-950/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-600 dark:bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-600/20">
+                    <i data-lucide="library" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-white leading-none">
+                        Athenaeum
+                    </h1>
+                    <p class="text-[11px] font-medium uppercase tracking-widest text-stone-500 dark:text-stone-400 mt-0.5 hidden sm:block">
+                        Digital Library System
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Favorites Filter Toggle -->
+                <button id="favFilterBtn" onclick="toggleFavoritesFilter()" 
+                    class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium border border-stone-200 dark:border-stone-800 bg-white dark:bg-paper-900 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-all"
+                    title="Show Bookmarked Books">
+                    <i data-lucide="bookmark" class="w-4 h-4 text-rose-500"></i>
+                    <span class="hidden md:inline">Saved</span>
+                    <span id="favCountBadge" class="px-1.5 py-0.5 text-xs rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 font-semibold">0</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggle" onclick="toggleTheme()" 
+                    class="p-2.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-paper-900 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-all"
+                    aria-label="Toggle Dark Mode">
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                </button>
+
+                <!-- Add New Book CTA -->
+                <button onclick="openBookModal()" 
+                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 hover:bg-stone-800 dark:hover:bg-amber-400 shadow-sm transition-all active:scale-95">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Add Book</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- Dashboard Stats Grid -->
+        <section aria-label="Library Statistics" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <!-- Total Books -->
+            <div class="bg-white dark:bg-paper-900 p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-stone-800/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400">Total Collection</p>
+                    <p id="statTotal" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-1">0</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                    <i data-lucide="books" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- Available Books -->
+            <div class="bg-white dark:bg-paper-900 p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-stone-800/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400">Available Now</p>
+                    <p id="statAvailable" class="font-serif text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- Borrowed Books -->
+            <div class="bg-white dark:bg-paper-900 p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-stone-800/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400">Checked Out</p>
+                    <p id="statBorrowed" class="font-serif text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-400 mt-1">0</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-orange-50 dark:bg-orange-950/50 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+                    <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- Categories Count -->
+            <div class="bg-white dark:bg-paper-900 p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-stone-800/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-stone-500 dark:text-stone-400">Categories</p>
+                    <p id="statCategories" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 dark:text-white mt-1">6</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search, Filter & Sort Toolbar -->
+        <section class="bg-white dark:bg-paper-900 p-4 sm:p-5 rounded-2xl border border-stone-200/80 dark:border-stone-800/80 shadow-sm space-y-4">
+            <div class="flex flex-col md:flex-row gap-3">
+                <!-- Real-time Search Input -->
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input type="text" id="searchInput" oninput="handleSearch()" 
+                        placeholder="Search by book title, author, or ISBN..." 
+                        class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Availability & Sort Dropdowns -->
+                <div class="flex flex-wrap sm:flex-nowrap gap-3">
+                    <!-- Availability Filter -->
+                    <div class="relative w-full sm:w-44">
+                        <select id="availabilityFilter" onchange="applyFilters()" 
+                            class="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm font-medium text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                            <option value="All">Status: All Books</option>
+                            <option value="Available">Available Only</option>
+                            <option value="Borrowed">Borrowed Only</option>
+                        </select>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+
+                    <!-- Sort Selector -->
+                    <div class="relative w-full sm:w-44">
+                        <select id="sortSelect" onchange="applyFilters()" 
+                            class="w-full appearance-none pl-3.5 pr-9 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm font-medium text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                            <option value="newest">Sort: Newest Added</option>
+                            <option value="title">Sort: Title (A–Z)</option>
+                            <option value="rating">Sort: Highest Rated</option>
+                        </select>
+                        <i data-lucide="arrow-up-down" class="w-4 h-4 text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="flex items-center justify-between gap-4 pt-1 border-t border-stone-100 dark:border-stone-800/80">
+                <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto py-1 no-scrollbar">
+                    <!-- Pills injected dynamically via JS -->
+                </div>
+                <span id="resultsCounter" class="text-xs font-medium text-stone-500 dark:text-stone-400 whitespace-nowrap hidden sm:inline">
+                    Showing 0 books
+                </span>
+            </div>
+        </section>
+
+        <!-- Books Catalog Grid -->
+        <section aria-label="Book Catalog">
+            <div id="booksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Book Cards injected dynamically -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden bg-white dark:bg-paper-900 rounded-3xl border border-dashed border-stone-300 dark:border-stone-800 p-12 text-center max-w-lg mx-auto my-8">
+                <div class="w-16 h-16 rounded-2xl bg-paper-100 dark:bg-stone-800 text-stone-400 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="book-x" class="w-8 h-8"></i>
+                </div>
+                <h3 class="font-serif text-xl font-bold text-stone-900 dark:text-white">No matching books found</h3>
+                <p class="text-sm text-stone-500 dark:text-stone-400 mt-2">
+                    Try adjusting your search query, clearing active category filters, or adding a new book to the collection.
+                </p>
+                <button onclick="resetAllFilters()" class="mt-5 px-5 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700 transition-colors">
+                    Reset All Filters
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-stone-200/80 dark:border-stone-800/80 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 dark:text-stone-400">
+            <p>© 2026 Athenaeum Online Library System. Persistent local catalog storage enabled.</p>
+            <button onclick="resetSampleData()" class="hover:text-amber-600 dark:hover:text-amber-400 underline underline-offset-4 transition-colors">
+                Restore Default Sample Library
+            </button>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: VIEW BOOK DETAILS & BORROWER MANAGEMENT                      -->
+    <!-- ===================================================================== -->
+    <div id="detailsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-paper-900 w-full max-w-2xl rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div id="detailsModalContent">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ADD / EDIT BOOK FORM                                         -->
+    <!-- ===================================================================== -->
+    <div id="formModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-paper-900 w-full max-w-xl rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden my-8">
+            <div class="px-6 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+                <h2 id="formModalTitle" class="font-serif text-xl font-bold text-stone-900 dark:text-white">Add New Book</h2>
+                <button onclick="closeFormModal()" class="p-2 rounded-xl text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="bookForm" onsubmit="handleBookSubmit(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="bookId">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Title -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Book Title *</label>
+                        <input type="text" id="bookTitle" required placeholder="e.g., The Design of Everyday Things"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                    </div>
+
+                    <!-- Author -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Author *</label>
+                        <input type="text" id="bookAuthor" required placeholder="e.g., Don Norman"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                    </div>
+
+                    <!-- Category -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Category *</label>
+                        <select id="bookCategory" required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non-Fiction">Non-Fiction</option>
+                            <option value="Sci-Fi">Sci-Fi</option>
+                            <option value="Technology">Technology</option>
+                            <option value="History">History</option>
+                            <option value="Self-Help">Self-Help</option>
+                        </select>
+                    </div>
+
+                    <!-- ISBN -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">ISBN-13 *</label>
+                        <input type="text" id="bookIsbn" required placeholder="e.g., 978-0465050659"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                    </div>
+
+                    <!-- Publication Year -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Publication Year *</label>
+                        <input type="number" id="bookYear" required min="1000" max="2030" placeholder="2024"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                    </div>
+
+                    <!-- Pages -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Page Count *</label>
+                        <input type="number" id="bookPages" required min="1" max="10000" placeholder="368"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                    </div>
+
+                    <!-- Rating -->
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Rating (1.0 – 5.0) *</label>
+                        <input type="number" id="bookRating" required step="0.1" min="1" max="5" placeholder="4.8"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                    </div>
+                </div>
+
+                <!-- Cover Theme Selector -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-2">Cover Art Theme</label>
+                    <div id="coverThemeOptions" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                        <!-- Cover color swatches populated by JS -->
+                    </div>
+                    <input type="hidden" id="bookTheme" value="emerald">
+                </div>
+
+                <!-- Synopsis / Description -->
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 mb-1.5">Synopsis / Description *</label>
+                    <textarea id="bookDescription" rows="3" required placeholder="Write a compelling summary of the book..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"></textarea>
+                </div>
+
+                <!-- Validation Error Box -->
+                <div id="formError" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-medium"></div>
+
+                <div class="pt-2 flex items-center justify-end gap-3 border-t border-stone-200 dark:border-stone-800">
+                    <button type="button" onclick="closeFormModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-all">
+                        Save Book
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: BORROW CHECKOUT PROMPT                                       -->
+    <!-- ===================================================================== -->
+    <div id="borrowModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-paper-900 w-full max-w-md rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif text-lg font-bold text-stone-900 dark:text-white">Check Out Book</h3>
+                <button onclick="closeBorrowModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p id="borrowBookTitle" class="text-sm text-stone-600 dark:text-stone-300 font-medium"></p>
+            <form onsubmit="confirmBorrow(event)" class="space-y-4">
+                <input type="hidden" id="borrowBookId">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Borrower Full Name *</label>
+                    <input type="text" id="borrowerNameInput" required placeholder="e.g., Ayesha Khan"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Due Date *</label>
+                    <input type="date" id="borrowDueDateInput" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-paper-50 dark:bg-paper-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeBorrowModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700">Confirm Checkout</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: CUSTOM DELETE CONFIRMATION (No native confirm())             -->
+    <!-- ===================================================================== -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm">
+        <div class="bg-white dark:bg-paper-900 w-full max-w-sm rounded-3xl border border-stone-200 dark:border-stone-800 shadow-2xl p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-serif text-lg font-bold text-stone-900 dark:text-white">Remove Book?</h3>
+                <p id="deleteBookMessage" class="text-xs text-stone-500 dark:text-stone-400 mt-1.5"></p>
+            </div>
+            <div class="flex items-center justify-center gap-3 pt-2">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl text-sm font-medium border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800">
+                    Keep Book
+                </button>
+                <button id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        // =========================================================================
+        // 1. COVER ART THEMES & SAMPLE DATA
+        // =========================================================================
+        const COVER_THEMES = {
+            emerald: {
+                name: 'Emerald Folio',
+                gradient: 'from-emerald-800 via-teal-900 to-stone-950',
+                accent: 'border-emerald-400/40 text-emerald-200',
+                swatch: 'bg-emerald-700'
+            },
+            amber: {
+                name: 'Ochre Classic',
+                gradient: 'from-amber-700 via-orange-900 to-stone-950',
+                accent: 'border-amber-300/40 text-amber-100',
+                swatch: 'bg-amber-600'
+            },
+            indigo: {
+                name: 'Midnight Ink',
+                gradient: 'from-indigo-800 via-slate-900 to-stone-950',
+                accent: 'border-indigo-300/40 text-indigo-100',
+                swatch: 'bg-indigo-700'
+            },
+            crimson: {
+                name: 'Burgundy Cloth',
+                gradient: 'from-rose-800 via-red-950 to-stone-950',
+                accent: 'border-rose-300/40 text-rose-100',
+                swatch: 'bg-rose-700'
+            },
+            cyan: {
+                name: 'Cobalt Tech',
+                gradient: 'from-cyan-800 via-sky-950 to-slate-950',
+                accent: 'border-cyan-300/40 text-cyan-100',
+                swatch: 'bg-cyan-700'
+            },
+            plum: {
+                name: 'Royal Plum',
+                gradient: 'from-purple-800 via-fuchsia-950 to-stone-950',
+                accent: 'border-purple-300/40 text-purple-100',
+                swatch: 'bg-purple-700'
+            }
+        };
+
+        const CATEGORIES = ['All', 'Fiction', 'Non-Fiction', 'Sci-Fi', 'Technology', 'History', 'Self-Help'];
+
+        const DEFAULT_BOOKS = [
+            {
+                id: 'bk-101',
+                title: 'Dune',
+                author: 'Frank Herbert',
+                category: 'Sci-Fi',
+                isbn: '978-0441172719',
+                year: 1965,
+                pages: 688,
+                rating: 4.9,
+                theme: 'amber',
+                status: 'Available',
+                borrower: null,
+                dueDate: null,
+                favorite: true,
+                createdAt: 1700000006,
+                description: 'Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, heir to a noble family tasked with ruling an inhospitable world where the only thing of value is the "spice" melange.'
+            },
+            {
+                id: 'bk-102',
+                title: 'Clean Code',
+                author: 'Robert C. Martin',
+                category: 'Technology',
+                isbn: '978-0132350884',
+                year: 2008,
+                pages: 464,
+                rating: 4.7,
+                theme: 'cyan',
+                status: 'Borrowed',
+                borrower: 'Zainab Tariq',
+                dueDate: '2026-12-10',
+                favorite: true,
+                createdAt: 1700000005,
+                description: 'Even bad code can function. But if code isn’t clean, it can bring a development organization to its knees. A handbook of agile software craftsmanship with practical case studies.'
+            },
+            {
+                id: 'bk-103',
+                title: 'Sapiens: A Brief History of Humankind',
+                author: 'Yuval Noah Harari',
+                category: 'History',
+                isbn: '978-0062316097',
+                year: 2014,
+                pages: 443,
+                rating: 4.8,
+                theme: 'crimson',
+                status: 'Available',
+                borrower: null,
+                dueDate: null,
+                favorite: false,
+                createdAt: 1700000004,
+                description: 'From a renowned historian comes a groundbreaking narrative of humanity’s creation and evolution that explores the ways in which biology and history have defined us.'
+            },
+            {
+                id: 'bk-104',
+                title: 'Atomic Habits',
+                author: 'James Clear',
+                category: 'Self-Help',
+                isbn: '978-0735211292',
+                year: 2018,
+                pages: 320,
+                rating: 4.9,
+                theme: 'emerald',
+                status: 'Available',
+                borrower: null,
+                dueDate: null,
+                favorite: true,
+                createdAt: 1700000003,
+                description: 'An easy and proven way to build good habits and break bad ones. Tiny changes, remarkable results—grounded in biology, psychology, and neuroscience.'
+            },
+            {
+                id: 'bk-105',
+                title: 'The Midnight Library',
+                author: 'Matt Haig',
+                category: 'Fiction',
+                isbn: '978-0525559474',
+                year: 2020,
+                pages: 304,
+                rating: 4.5,
+                theme: 'indigo',
+                status: 'Borrowed',
+                borrower: 'Bilal Ahmed',
+                dueDate: '2026-12-05',
+                favorite: false,
+                createdAt: 1700000002,
+                description: 'Between life and death there is a library, and within that library, the shelves go on forever. Every book provides a chance to try another life you could have lived.'
+            },
+            {
+                id: 'bk-106',
+                title: 'Thinking, Fast and Slow',
+                author: 'Daniel Kahneman',
+                category: 'Non-Fiction',
+                isbn: '978-0374533557',
+                year: 2011,
+                pages: 499,
+                rating: 4.6,
+                theme: 'plum',
+                status: 'Available',
+                borrower: null,
+                dueDate: null,
+                favorite: false,
+                createdAt: 1700000001,
+                description: 'Nobel laureate Daniel Kahneman takes us on a groundbreaking tour of the mind and explains the two systems that drive the way we think: fast intuition and slow logic.'
+            },
+            {
+                id: 'bk-107',
+                title: 'Designing Data-Intensive Applications',
+                author: 'Martin Kleppmann',
+                category: 'Technology',
+                isbn: '978-1449373320',
+                year: 2017,
+                pages: 616,
+                rating: 4.9,
+                theme: 'indigo',
+                status: 'Available',
+                borrower: null,
+                dueDate: null,
+                favorite: true,
+                createdAt: 1700000007,
+                description: 'The big ideas behind reliable, scalable, and maintainable systems. Essential reading for software engineers and architects building modern distributed systems.'
+            },
+            {
+                id: 'bk-108',
+                title: 'Project Hail Mary',
+                author: 'Andy Weir',
+                category: 'Sci-Fi',
+                isbn: '978-0593135204',
+                year: 2021,
+                pages: 496,
+                rating: 4.8,
+                theme: 'emerald',
+                status: 'Available',
+                borrower: null,
+                dueDate: null,
+                favorite: false,
+                createdAt: 1700000008,
+                description: 'Ryland Grace is the sole survivor on a desperate, last-chance mission—and if he fails, humanity and the earth itself will perish.'
+            }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        const STORAGE_KEY = 'athenaeum_library_books_v1';
+        const THEME_KEY = 'athenaeum_theme_v1';
+
+        let books = [];
+        let activeCategory = 'All';
+        let onlyFavorites = false;
+
+        // =========================================================================
+        // 3. INITIALIZATION & STORAGE
+        // =========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadBooks();
+            renderCategoryPills();
+            renderCoverThemeSwatches();
+            applyFilters();
+            lucide.createIcons();
+        });
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+            showToast(isDark ? 'Switched to Dark Mode' : 'Switched to Light Mode', 'info');
+        }
+
+        function loadBooks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    books = JSON.parse(raw);
+                } else {
+                    books = [...DEFAULT_BOOKS];
+                    saveBooks();
+                }
+            } catch (e) {
+                console.error('Failed to load books from storage:', e);
+                books = [...DEFAULT_BOOKS];
+            }
+        }
+
+        function saveBooks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+            } catch (e) {
+                showToast('Unable to save changes to localStorage.', 'error');
+            }
+        }
+
+        function resetSampleData() {
+            books = [...DEFAULT_BOOKS];
+            saveBooks();
+            resetAllFilters();
+            showToast('Default sample library restored.', 'success');
+        }
+
+        // =========================================================================
+        // 4. FILTERING, SEARCHING & RENDERING
+        // =========================================================================
+        function renderCategoryPills() {
+            const container = document.getElementById('categoryPills');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat;
+                const activeClasses = 'bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 border-stone-900 dark:border-amber-500 shadow-sm';
+                const inactiveClasses = 'bg-paper-50 dark:bg-paper-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-800 hover:border-stone-400 dark:hover:border-stone-600';
+                return `
+                    <button onclick="selectCategory('${cat}')" 
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-all ${isActive ? activeClasses : inactiveClasses}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(category) {
+            activeCategory = category;
+            renderCategoryPills();
+            applyFilters();
+        }
+
+        function toggleFavoritesFilter() {
+            onlyFavorites = !onlyFavorites;
+            const btn = document.getElementById('favFilterBtn');
+            if (onlyFavorites) {
+                btn.classList.add('ring-2', 'ring-rose-500/40', 'border-rose-400', 'dark:border-rose-600');
+            } else {
+                btn.classList.remove('ring-2', 'ring-rose-500/40', 'border-rose-400', 'dark:border-rose-600');
+            }
+            applyFilters();
+        }
+
+        function handleSearch() {
+            const val = document.getElementById('searchInput').value;
+            const clearBtn = document.getElementById('clearSearchBtn');
+            clearBtn.classList.toggle('hidden', val.length === 0);
+            applyFilters();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            applyFilters();
+        }
+
+        function resetAllFilters() {
+            activeCategory = 'All';
+            onlyFavorites = false;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            document.getElementById('availabilityFilter').value = 'All';
+            document.getElementById('sortSelect').value = 'newest';
+            document.getElementById('favFilterBtn').classList.remove('ring-2', 'ring-rose-500/40', 'border-rose-400', 'dark:border-rose-600');
+            renderCategoryPills();
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('availabilityFilter').value;
+            const sortBy = document.getElementById('sortSelect').value;
+
+            updateStats();
+
+            let filtered = books.filter(book => {
+                // Category match
+                if (activeCategory !== 'All' && book.category !== activeCategory) return false;
+                // Favorites match
+                if (onlyFavorites && !book.favorite) return false;
+                // Availability match
+                if (statusFilter !== 'All' && book.status !== statusFilter) return false;
+                // Search match (Title, Author, ISBN)
+                if (query) {
+                    const matchTitle = book.title.toLowerCase().includes(query);
+                    const matchAuthor = book.author.toLowerCase().includes(query);
+                    const matchIsbn = book.isbn.toLowerCase().includes(query);
+                    if (!matchTitle && !matchAuthor && !matchIsbn) return false;
+                }
+                return true;
+            });
+
+            // Sorting
+            filtered.sort((a, b) => {
+                if (sortBy === 'title') return a.title.localeCompare(b.title);
+                if (sortBy === 'rating') return b.rating - a.rating;
+                return (b.createdAt || 0) - (a.createdAt || 0); // newest default
+            });
+
+            renderBooks(filtered);
+        }
+
+        function updateStats() {
+            const total = books.length;
+            const available = books.filter(b => b.status === 'Available').length;
+            const borrowed = books.filter(b => b.status === 'Borrowed').length;
+            const favCount = books.filter(b => b.favorite).length;
+            const uniqueCategories = new Set(books.map(b => b.category)).size;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statAvailable').textContent = available;
+            document.getElementById('statBorrowed').textContent = borrowed;
+            document.getElementById('statCategories').textContent = uniqueCategories;
+            document.getElementById('favCountBadge').textContent = favCount;
+        }
+
+        function renderBooks(list) {
+            const grid = document.getElementById('booksGrid');
+            const empty = document.getElementById('emptyState');
+            const counter = document.getElementById('resultsCounter');
+
+            counter.textContent = `Showing ${list.length} ${list.length === 1 ? 'book' : 'books'}`;
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            empty.classList.add('hidden');
+
+            grid.innerHTML = list.map(book => {
+                const theme = COVER_THEMES[book.theme] || COVER_THEMES.emerald;
+                const isAvailable = book.status === 'Available';
+
+                return `
+                <article class="group bg-white dark:bg-paper-900 rounded-2xl border border-stone-200/80 dark:border-stone-800/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
+                    <!-- Generated Realistic Book Cover Art -->
+                    <div onclick="openDetailsModal('${book.id}')" class="relative h-56 p-5 bg-gradient-to-br ${theme.gradient} cursor-pointer flex flex-col justify-between overflow-hidden select-none">
+                        <!-- Subtle Spine Crease & Texture -->
+                        <div class="absolute inset-y-0 left-0 w-3.5 bg-gradient-to-r from-black/50 via-white/10 to-transparent"></div>
+                        <div class="absolute -right-8 -bottom-8 w-36 h-36 rounded-full border border-white/10 pointer-events-none"></div>
+                        <div class="absolute -right-2 -bottom-2 w-24 h-24 rounded-full border border-white/10 pointer-events-none"></div>
+
+                        <!-- Top Cover Row: Category & Bookmark -->
+                        <div class="relative z-10 flex items-center justify-between gap-2 pl-2">
+                            <span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-black/30 backdrop-blur-sm text-white/90 border border-white/15">
+                                ${escapeHtml(book.category)}
+                            </span>
+                            <button onclick="event.stopPropagation(); toggleFavorite('${book.id}')" 
+                                class="p-2 rounded-full bg-black/30 hover:bg-black/50 backdrop-blur-sm text-white transition-transform active:scale-90"
+                                title="${book.favorite ? 'Remove from Saved' : 'Save Book'}">
+                                <i data-lucide="bookmark" class="w-4 h-4 ${book.favorite ? 'fill-rose-500 text-rose-500' : 'text-white/80'}"></i>
+                            </button>
+                        </div>
+
+                        <!-- Middle Cover Typography -->
+                        <div class="relative z-10 pl-2 my-auto">
+                            <div class="w-8 h-0.5 bg-white/40 mb-2.5"></div>
+                            <h3 class="font-serif text-xl font-bold text-white leading-snug line-clamp-2 drop-shadow-sm">
+                                ${escapeHtml(book.title)}
+                            </h3>
+                            <p class="text-xs font-medium text-white/75 mt-1.5 truncate">
+                                ${escapeHtml(book.author)}
+                            </p>
+                        </div>
+
+                        <!-- Bottom Cover Metadata -->
+                        <div class="relative z-10 pl-2 flex items-center justify-between text-[11px] text-white/70">
+                            <span>${book.year} • ${book.pages}p</span>
+                            <span class="flex items-center gap-1 font-semibold text-amber-300">
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-300"></i>
+                                ${Number(book.rating).toFixed(1)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <!-- Status Badge & ISBN -->
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                                    isAvailable 
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/60' 
+                                    : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200/70 dark:border-amber-800/60'
+                                }">
+                                    <span class="w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                                    ${book.status}
+                                </span>
+                                <span class="text-[11px] font-mono text-stone-400 dark:text-stone-500 truncate">
+                                    ${escapeHtml(book.isbn)}
+                                </span>
+                            </div>
+
+                            <!-- Short Synopsis -->
+                            <p class="text-xs text-stone-600 dark:text-stone-400 line-clamp-2 leading-relaxed pt-1">
+                                ${escapeHtml(book.description)}
+                            </p>
+                        </div>
+
+                        <!-- Card Actions Footer -->
+                        <div class="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center gap-2">
+                            ${isAvailable ? `
+                                <button onclick="openBorrowModal('${book.id}')" 
+                                    class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 hover:bg-stone-800 dark:hover:bg-amber-400 transition-colors flex items-center justify-center gap-1.5">
+                                    <i data-lucide="book-up" class="w-3.5 h-3.5"></i>
+                                    Borrow
+                                </button>
+                            ` : `
+                                <button onclick="returnBook('${book.id}')" 
+                                    class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center justify-center gap-1.5">
+                                    <i data-lucide="corner-down-left" class="w-3.5 h-3.5"></i>
+                                    Return
+                                </button>
+                            `}
+
+                            <button onclick="openDetailsModal('${book.id}')" 
+                                class="py-2 px-3 rounded-xl text-xs font-semibold border border-stone-200 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                                title="View Full Details">
+                                Details
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 5. BOOK ACTIONS (FAVORITE, BORROW, RETURN, DELETE)
+        // =========================================================================
+        function toggleFavorite(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            book.favorite = !book.favorite;
+            saveBooks();
+            applyFilters();
+            showToast(
+                book.favorite ? `Saved "${book.title}" to bookmarks.` : `Removed "${book.title}" from bookmarks.`,
+                'info'
+            );
+        }
+
+        function openBorrowModal(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            document.getElementById('borrowBookId').value = book.id;
+            document.getElementById('borrowBookTitle').textContent = `Checking out: "${book.title}" by ${book.author}`;
+            document.getElementById('borrowerNameInput').value = '';
+
+            // Default due date = 14 days from today
+            const defaultDue = new Date();
+            defaultDue.setDate(defaultDue.getDate() + 14);
+            document.getElementById('borrowDueDateInput').value = defaultDue.toISOString().split('T')[0];
+
+            const modal = document.getElementById('borrowModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('borrowerNameInput').focus();
+        }
+
+        function closeBorrowModal() {
+            const modal = document.getElementById('borrowModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmBorrow(e) {
+            e.preventDefault();
+            const id = document.getElementById('borrowBookId').value;
+            const borrower = document.getElementById('borrowerNameInput').value.trim();
+            const dueDate = document.getElementById('borrowDueDateInput').value;
+
+            if (!borrower) return;
+
+            const book = books.find(b => b.id === id);
+            if (book) {
+                book.status = 'Borrowed';
+                book.borrower = borrower;
+                book.dueDate = dueDate;
+                saveBooks();
+                applyFilters();
+                closeBorrowModal();
+                closeDetailsModal();
+                showToast(`"${book.title}" checked out to ${borrower}.`, 'success');
+            }
+        }
+
+        function returnBook(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            const prevBorrower = book.borrower;
+            book.status = 'Available';
+            book.borrower = null;
+            book.dueDate = null;
+            saveBooks();
+            applyFilters();
+            closeDetailsModal();
+            showToast(`"${book.title}" returned${prevBorrower ? ` by ${prevBorrower}` : ''}.`, 'success');
+        }
+
+        function promptDeleteBook(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            document.getElementById('deleteBookMessage').textContent = `Are you sure you want to permanently remove "${book.title}" from the catalog?`;
+            const confirmBtn = document.getElementById('confirmDeleteBtn');
+            confirmBtn.onclick = () => {
+                books = books.filter(b => b.id !== id);
+                saveBooks();
+                applyFilters();
+                closeDeleteModal();
+                closeDetailsModal();
+                showToast(`Deleted "${book.title}" from library.`, 'info');
+            };
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 6. VIEW DETAILS MODAL
+        // =========================================================================
+        function openDetailsModal(id) {
+            const book = books.find(b => b.id === id);
+            if (!book) return;
+            const theme = COVER_THEMES[book.theme] || COVER_THEMES.emerald;
+            const isAvailable = book.status === 'Available';
+
+            const content = document.getElementById('detailsModalContent');
+            content.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-12">
+                    <!-- Left Cover Panel -->
+                    <div class="md:col-span-5 p-6 bg-gradient-to-br ${theme.gradient} text-white flex flex-col justify-between min-h-[240px] relative overflow-hidden">
+                        <div class="absolute inset-y-0 left-0 w-3 bg-black/40"></div>
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest bg-black/30 border border-white/15">
+                                ${escapeHtml(book.category)}
+                            </span>
+                            <span class="flex items-center gap-1 text-xs font-bold text-amber-300 bg-black/30 px-2.5 py-1 rounded-full">
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-300"></i>
+                                ${Number(book.rating).toFixed(1)}
+                            </span>
+                        </div>
+                        <div class="my-6">
+                            <h2 class="font-serif text-2xl font-bold leading-tight">${escapeHtml(book.title)}</h2>
+                            <p class="text-sm text-white/80 mt-2">by ${escapeHtml(book.author)}</p>
+                        </div>
+                        <div class="text-xs text-white/70 space-y-1 border-t border-white/15 pt-3">
+                            <p>ISBN: <span class="font-mono text-white">${escapeHtml(book.isbn)}</span></p>
+                            <p>Published: ${book.year} • ${book.pages} pages</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Details Panel -->
+                    <div class="md:col-span-7 p-6 flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                                    isAvailable 
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' 
+                                    : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400'
+                                }">
+                                    <span class="w-2 h-2 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+                                    ${book.status}
+                                </span>
+                                <button onclick="closeDetailsModal()" class="p-1.5 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800">
+                                    <i data-lucide="x" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+
+                            ${!isAvailable ? `
+                                <div class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-xs space-y-1">
+                                    <p class="font-semibold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                                        Currently Checked Out
+                                    </p>
+                                    <p class="text-amber-800 dark:text-amber-200/80">Borrower: <strong>${escapeHtml(book.borrower || 'Member')}</strong></p>
+                                    ${book.dueDate ? `<p class="text-amber-800 dark:text-amber-200/80">Return Due: <strong>${escapeHtml(book.dueDate)}</strong></p>` : ''}
+                                </div>
+                            ` : ''}
+
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-1.5">Synopsis</h4>
+                                <p class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed max-h-40 overflow-y-auto pr-1">
+                                    ${escapeHtml(book.description)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Action Bar -->
+                        <div class="pt-4 border-t border-stone-200 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <button onclick="openBookModal('${book.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 flex items-center gap-1.5">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    Edit
+                                </button>
+                                <button onclick="promptDeleteBook('${book.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center gap-1.5">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    Delete
+                                </button>
+                            </div>
+
+                            ${isAvailable ? `
+                                <button onclick="openBorrowModal('${book.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-900 dark:bg-amber-500 text-white dark:text-stone-950 hover:bg-stone-800 dark:hover:bg-amber-400 flex items-center gap-1.5">
+                                    <i data-lucide="book-up" class="w-3.5 h-3.5"></i>
+                                    Borrow Book
+                                </button>
+                            ` : `
+                                <button onclick="returnBook('${book.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5">
+                                    <i data-lucide="corner-down-left" class="w-3.5 h-3.5"></i>
+                                    Mark Returned
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const modal = document.getElementById('detailsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDetailsModal() {
+            const modal = document.getElementById('detailsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 7. ADD / EDIT BOOK MODAL & VALIDATION
+        // =========================================================================
+        function renderCoverThemeSwatches() {
+            const container = document.getElementById('coverThemeOptions');
+            container.innerHTML = Object.entries(COVER_THEMES).map(([key, theme]) => `
+                <button type="button" onclick="selectCoverTheme('${key}')" data-theme-key="${key}"
+                    class="theme-swatch-btn flex items-center gap-2 p-2 rounded-xl border border-stone-200 dark:border-stone-800 text-left hover:border-amber-500 transition-all">
+                    <span class="w-5 h-5 rounded-full ${theme.swatch} shrink-0 shadow-inner"></span>
+                    <span class="text-[11px] font-medium truncate">${theme.name.split(' ')[0]}</span>
+                </button>
+            `).join('');
+            selectCoverTheme('emerald');
+        }
+
+        function selectCoverTheme(key) {
+            document.getElementById('bookTheme').value = key;
+            document.querySelectorAll('.theme-swatch-btn').forEach(btn => {
+                if (btn.dataset.themeKey === key) {
+                    btn.classList.add('ring-2', 'ring-amber-500', 'border-amber-500', 'bg-amber-50/50', 'dark:bg-amber-950/30');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-amber-500', 'border-amber-500', 'bg-amber-50/50', 'dark:bg-amber-950/30');
+                }
+            });
+        }
+
+        function openBookModal(editId = null) {
+            closeDetailsModal();
+            const form = document.getElementById('bookForm');
+            const errorBox = document.getElementById('formError');
+            errorBox.classList.add('hidden');
+            form.reset();
+
+            if (editId) {
+                const book = books.find(b => b.id === editId);
+                if (!book) return;
+                document.getElementById('formModalTitle').textContent = 'Edit Book Details';
+                document.getElementById('bookId').value = book.id;
+                document.getElementById('bookTitle').value = book.title;
+                document.getElementById('bookAuthor').value = book.author;
+                document.getElementById('bookCategory').value = book.category;
+                document.getElementById('bookIsbn').value = book.isbn;
+                document.getElementById('bookYear').value = book.year;
+                document.getElementById('bookPages').value = book.pages;
+                document.getElementById('bookRating').value = book.rating;
+                document.getElementById('bookDescription').value = book.description;
+                selectCoverTheme(book.theme || 'emerald');
+            } else {
+                document.getElementById('formModalTitle').textContent = 'Add New Book to Library';
+                document.getElementById('bookId').value = '';
+                document.getElementById('bookYear').value = new Date().getFullYear();
+                document.getElementById('bookRating').value = '4.5';
+                selectCoverTheme('emerald');
+            }
+
+            const modal = document.getElementById('formModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFormModal() {
+            const modal = document.getElementById('formModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleBookSubmit(e) {
+            e.preventDefault();
+            const errorBox = document.getElementById('formError');
+            errorBox.classList.add('hidden');
+
+            const id = document.getElementById('bookId').value;
+            const title = document.getElementById('bookTitle').value.trim();
+            const author = document.getElementById('bookAuthor').value.trim();
+            const category = document.getElementById('bookCategory').value;
+            const isbn = document.getElementById('bookIsbn').value.trim();
+            const year = parseInt(document.getElementById('bookYear').value, 10);
+            const pages = parseInt(document.getElementById('bookPages').value, 10);
+            const rating = parseFloat(document.getElementById('bookRating').value);
+            const theme = document.getElementById('bookTheme').value;
+            const description = document.getElementById('bookDescription').value.trim();
+
+            // Validation checks
+            if (title.length < 2 || author.length < 2) {
+                return showFormError('Please enter a valid book title and author name.');
+            }
+            if (isbn.replace(/[^0-9X]/gi, '').length < 10) {
+                return showFormError('Please enter a valid 10 or 13 digit ISBN.');
+            }
+            if (isNaN(year) || year < 1000 || year > 2030) {
+                return showFormError('Publication year must be between 1000 and 2030.');
+            }
+            if (isNaN(pages) || pages < 1) {
+                return showFormError('Page count must be at least 1.');
+            }
+            if (isNaN(rating) || rating < 1 || rating > 5) {
+                return showFormError('Rating must be between 1.0 and 5.0.');
+            }
+
+            if (id) {
+                // Update existing book
+                const index = books.findIndex(b => b.id === id);
+                if (index !== -1) {
+                    books[index] = {
+                        ...books[index],
+                        title, author, category, isbn, year, pages, rating, theme, description
+                    };
+                    showToast(`Updated "${title}".`, 'success');
+                }
+            } else {
+                // Create new book
+                const newBook = {
+                    id: 'bk-' + Date.now(),
+                    title,
+                    author,
+                    category,
+                    isbn,
+                    year,
+                    pages,
+                    rating,
+                    theme,
+                    description,
+                    status: 'Available',
+                    borrower: null,
+                    dueDate: null,
+                    favorite: false,
+                    createdAt: Date.now()
+                };
+                books.unshift(newBook);
+                showToast(`Added "${title}" to the library!`, 'success');
+            }
+
+            saveBooks();
+            applyFilters();
+            closeFormModal();
+        }
+
+        function showFormError(msg) {
+            const errorBox = document.getElementById('formError');
+            errorBox.textContent = msg;
+            errorBox.classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 8. TOAST NOTIFICATIONS & UTILITIES
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colors = {
+                success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+                error: 'bg-rose-900 text-rose-50 border-rose-700',
+                info: 'bg-stone-900 dark:bg-stone-800 text-white border-stone-700'
+            };
+
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                info: 'info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl text-xs font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+                <span class="flex-1">${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Close modals on Escape key or backdrop click
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDetailsModal();
+                closeFormModal();
+                closeBorrowModal();
+                closeDeleteModal();
+            }
+        });
+
+        ['detailsModal', 'formModal', 'borrowModal', 'deleteModal'].forEach(modalId => {
+            document.getElementById(modalId).addEventListener('click', (e) => {
+                if (e.target.id === modalId) {
+                    e.target.classList.add('hidden');
+                    e.target.classList.remove('flex');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
